@@ -59,7 +59,7 @@ for video in reversed(videos):
     url = f"https://www.youtube.com/watch?v={video_id}"
 
     payload = {
-        "content": "📢 부기의 새로운 영상이 업로드되었습니다!",
+        "content": "🐢 부튜브에 새로운 영상이 올라왔어요!",
         "allowed_mentions": {"parse": []},
         "embeds": [{
             "title": video["title"],
