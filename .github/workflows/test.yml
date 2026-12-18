@@ -1,0 +1,47 @@
+name: Discord Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send Discord Test Message
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          MESSAGE: ${{ vars.NOTIFICATION_MESSAGE }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import urllib.request
+
+          payload = {
+              "content": os.environ.get("MESSAGE") or "🐢 부튜브에 새로운 영상이 올라왔어요!",
+              "allowed_mentions": {"parse": []},
+              "embeds": [{
+                  "title": "🐢 부튜브 알림 테스트",
+                  "description": "유튜브 자동 알림 시스템이 정상적으로 연결되었습니다!",
+                  "url": "https://www.youtube.com/@boogie_kim",
+                  "color": 16711680,
+                  "footer": {
+                      "text": "YouTube · 부튜브"
+                  }
+              }]
+          }
+
+          req = urllib.request.Request(
+              os.environ["WEBHOOK_URL"],
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Content-Type": "application/json",
+                  "User-Agent": "YouTubeDiscordNotifier/1.0"
+              },
+              method="POST"
+          )
+
+          with urllib.request.urlopen(req, timeout=30):
+              print("테스트 알림 전송 성공!")
+          PY
