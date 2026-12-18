@@ -36,7 +36,11 @@ for entry in root.findall("atom:entry", NS):
         })
 
 if not videos:
-    raise RuntimeError("영상 정보를 가져오지 못했습니다.")
+    if not STATE_FILE.exists():
+        STATE_FILE.write_text("[]", encoding="utf-8")
+
+    print("아직 업로드된 영상이 없습니다.")
+    raise SystemExit(0)
 
 if not STATE_FILE.exists():
     STATE_FILE.write_text(
@@ -59,7 +63,10 @@ for video in reversed(videos):
     url = f"https://www.youtube.com/watch?v={video_id}"
 
     payload = {
-        "content": "🐢 부튜브에 새로운 영상이 올라왔어요!",
+        "content": (
+            os.environ.get("NOTIFICATION_MESSAGE")
+            or "🐢 부튜브에 새로운 영상이 올라왔어요!"
+        ),
         "allowed_mentions": {"parse": []},
         "embeds": [{
             "title": video["title"],
